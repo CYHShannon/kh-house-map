@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高雄三民區看屋與通勤互動地圖（2房專屬版）</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 390px;
+      max-width: 100vw;
+      background: #1e293b;
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 16px 18px 12px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid #334155;
+    }
+    .sidebar-header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header p {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* Anchors bar */
+    .anchors-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+    }
+    .anchor-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .anchor-btn:hover { border-color: #38bdf8; background: #263449; }
+    .anchor-btn strong { display: block; font-size: 0.82rem; color: #38bdf8; margin-bottom: 2px; }
+
+    /* Filters */
+    .filter-bar {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid #334155;
+      background: #172033;
+    }
+    .filter-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-chip.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Layer toggles */
+    .layer-bar {
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      border-bottom: 1px solid #334155;
+      background: #1e293b;
+    }
+    .layer-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Project List */
+    #project-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .project-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+      position: relative;
+    }
+    .project-card:hover, .project-card.active {
+      border-color: #38bdf8;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.15);
+      transform: translateY(-1px);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .builder-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+    .card-addr {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+    .card-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .metric-box span {
+      display: block;
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+    .metric-box strong {
+      font-size: 0.8rem;
+      color: #f1f5f9;
+    }
+    .metric-box strong.price { color: #fb7185; }
+    .metric-box strong.bath-2 { color: #34d399; }
+    .metric-box strong.bath-both { color: #38bdf8; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #334155;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      gap: 6px;
+    }
+    .commute-mini {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fp-btn-mini {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .fp-btn-mini:hover { background: #2563eb; }
+    .fp-btn-mini.has-img { background: #059669; }
+    .fp-btn-mini.has-img:hover { background: #10b981; }
+
+    /* Map Container */
+    #map-wrap {
+      flex: 1;
+      position: relative;
+      height: 100vh;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+    }
+
+    /* Mobile Toggle */
+    #mobile-toggle {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 1200;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+
+    /* Map Legend */
+    .map-legend {
+      position: absolute;
+      bottom: 22px;
+      right: 14px;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+      line-height: 1.65;
+      max-width: 240px;
+    }
+    .legend-row { display: flex; align-items: center; gap: 7px; }
+    .line-swatch { width: 20px; height: 3px; display: inline-block; border-radius: 2px; }
+    .line-dashed {
+      width: 20px;
+      height: 0;
+      border-top: 3px dashed #facc15;
+      display: inline-block;
+    }
+
+    /* Custom Markers */
+    .pin-project {
+      background: #2563eb;
+      color: #fff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transform: translate(-50%, -50%);
+    }
+    .pin-project.unreleased { background: #64748b; }
+    .pin-anchor {
+      background: #dc2626;
+      color: #fff;
+      border: 2px solid #fef08a;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.5);
+      transform: translate(-50%, -50%);
+    }
+    .pin-anchor.work { background: #7c3aed; }
+    .pin-ic {
+      background: #15803d;
+      color: #ffffff;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      transform: translate(-50%, -50%);
+    }
+    .station-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Leaflet Popup Styling Fix */
+    .leaflet-popup-pane { z-index: 1500 !important; }
+    .leaflet-popup-content-wrapper {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-radius: 14px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38) !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: auto !important;
+      min-width: min(335px, 86vw) !important;
+      max-width: 400px !important;
+      background: #ffffff !important;
+    }
+    .leaflet-popup-close-button {
+      top: 10px !important;
+      right: 10px !important;
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 50%;
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      font-size: 18px !important;
+      line-height: 24px !important;
+      text-align: center;
+      font-weight: 700;
+      z-index: 20;
+    }
+    .popup-card {
+      padding: 14px 16px 15px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 28px;
+      margin-bottom: 4px;
+    }
+    .popup-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .popup-builder {
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .popup-addr {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+    .popup-spec-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 3px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      gap: 10px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-label { color: #475569; font-weight: 600; white-space: nowrap; }
+    .spec-val { font-weight: 700; color: #0f172a; text-align: right; }
+    .spec-val.red { color: #e11d48; }
+    .spec-val.blue { color: #2563eb; }
+    .spec-val.green { color: #059669; }
+    .spec-note {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 12px;
+      color: #334155;
+    }
+    .popup-commute {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .commute-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      font-weight: 700;
+      color: #854d0e;
+    }
+    .commute-desc {
+      color: #713f12;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+    }
+    .popup-fp-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .popup-fp-btn:hover { background: #1d4ed8; }
+
+    /* Floorplan Modal */
+    #fp-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #fp-modal.open { display: flex; }
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .modal-header-title h2 {
+      font-size: 1.05rem;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-header-title p {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-upload {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-upload:hover { background: #1d4ed8; }
+    .btn-close-modal {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #172033;
+      border-bottom: 1px solid #334155;
+      overflow-x: auto;
+    }
+    .modal-tab {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .modal-tab.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 16px 18px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .analysis-box {
+      background: rgba(120, 53, 15, 0.22);
+      border: 1px solid #92400e;
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+    .analysis-box h3 {
+      font-size: 0.9rem;
+      color: #fbbf24;
+      margin-bottom: 7px;
+    }
+    .analysis-box ul {
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    .img-gallery {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .img-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .img-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      padding: 0 4px;
+    }
+    .img-card img {
+      max-width: 100%;
+      max-height: 62vh;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #020617;
+      cursor: zoom-in;
+    }
+    .empty-fp {
+      border: 1.5px dashed #475569;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+    .btn-del-img {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      #sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        transform: translateX(-100%);
+      }
+      #sidebar.open { transform: translateX(0); }
+      #mobile-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <div class="sidebar-header">
+      <h1>🏙️ 高雄三民區看屋＆通勤地圖</h1>
+      <p>鎖定 2 房格局｜整合捷運黃線(施工中)、輕軌、國道交流道與住家／公司車程</p>
+    </div>
+
+    <div class="anchors-bar">
+      <button class="anchor-btn" onclick="flyToAnchor('home')">
+        <strong>🏠 住家（起點）</strong>
+        三民區自立一路85巷18號
+      </button>
+      <button class="anchor-btn" onclick="flyToAnchor('work')">
+        <strong>🏢 公司（燕巢）</strong>
+        燕巢區義大路1號（義大醫院）
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 8 案</button>
+      <button class="filter-chip" data-filter="bath2" onclick="setFilter('bath2', this)">2房有雙衛浴</button>
+      <button class="filter-chip" data-filter="under1200" onclick="setFilter('under1200', this)">總價1200萬內</button>
+      <button class="filter-chip" data-filter="fastwork" onclick="setFilter('fastwork', this)">往燕巢 ≤18分</button>
+    </div>
+
+    <div class="layer-bar">
+      <label><input type="checkbox" id="chk-transit" checked onchange="toggleLayer('transit', this.checked)" /> 捷運／輕軌／黃線(虛線)</label>
+      <label><input type="checkbox" id="chk-ic" checked onchange="toggleLayer('ic', this.checked)" /> 國道交流道</label>
+      <label><input type="checkbox" id="chk-sat" onchange="toggleBasemap(this.checked)" /> 衛星混合圖</label>
+    </div>
+
+    <div id="project-list"></div>
+  </div>
+
+  <div id="map-wrap">
+    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (8)</button>
+    <div id="map"></div>
+
+    <div class="map-legend">
+      <div class="legend-row"><span class="line-swatch" style="background:#ef4444;"></span> 捷運紅線（營運中）</div>
+      <div class="legend-row"><span class="line-swatch" style="background:#f97316;"></span> 捷運橘線（營運中）</div>
+      <div class="legend-row"><span class="line-swatch" style="background:#22c55e;"></span> 環狀輕軌（營運中）</div>
+      <div class="legend-row"><span class="line-dashed"></span> 捷運黃線（興建中・虛線）</div>
+      <div class="legend-row"><span style="background:#15803d;color:#fff;padding:0 5px;border-radius:6px;font-size:10px;">國1/國10</span> 交流道匝道位置</div>
+    </div>
+  </div>
+
+  <!-- Floorplan Modal -->
+  <div id="fp-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <h2 id="modal-title">建案格局圖</h2>
+          <p id="modal-sub">同資料夾相對路徑圖片＋本機補充上傳</p>
+        </div>
+        <div class="modal-actions">
+          <input type="file" id="fp-file-input" accept="image/*" multiple style="display:none" onchange="handleLocalUpload(event)" />
+          <button class="btn-upload" onclick="document.getElementById('fp-file-input').click()">📁 補充上傳本機圖檔</button>
+          <button class="btn-close-modal" onclick="closeModal()">×</button>
+        </div>
+      </div>
+
+      <div class="modal-tabs" id="modal-tabs"></div>
+
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const PERSONAL_LANDMARKS = [
+      {
+        id: 'home',
+        name: '🏠 住家（自立一路85巷18號）',
+        short: '🏠 住家',
+        lat: 22.6378,
+        lng: 120.2965,
+        type: 'home',
+        desc: '高雄市三民區自立一路85巷18號（近建國三路、三塊厝車站與高雄車站生活圈）'
+      },
+      {
+        id: 'work',
+        name: '🏢 公司（燕巢區義大路1號）',
+        short: '🏢 公司(義大)',
+        lat: 22.7652,
+        lng: 120.3645,
+        type: 'work',
+        desc: '高雄市燕巢區義大路1號（緊鄰國道10號燕巢交流道出口）'
+      }
+    ];
+
+    const PROJECTS = [
+      {
+        id: 'shankuan-uni',
+        num: 1,
+        name: '善寬UNI',
+        builder: '善寬建設',
+        address: '高雄市三民區中華二路157巷（中都生活圈）',
+        lat: 22.6442,
+        lng: 120.2932,
+        completion: '預計 2027 Q1 完工',
+        unitPrice: '45～52 萬/坪',
+        totalPrice: '1,030～1,410 萬',
+        totalMax: 1410,
+        bathType: 'both',
+        bathLabel: '1衛 / 2衛皆有',
+        specDetail: '20.7～26坪（不含車位）／含平車約 30.6 坪｜A7戶（約20坪）為 1 衛浴；A2、A8、A9戶（約24～26坪）皆為雙衛浴（3件式）',
+        homeTime: '約 3 分鐘（0.9 km）',
+        homeRoute: '沿中華二路南下接建國三路轉自立一路',
+        workTime: '約 18 分鐘（16.5 km）',
+        workMin: 18,
+        workRoute: '經中華二路北上接大中二路／左營端上國10至燕巢交流道',
+        nearestIC: '國10 左營端（大中／翠華）約 4.5 km',
+        transitNote: '鄰近台鐵三塊厝站（約650m）、捷運紅線後驛站／高雄車站生活圈',
+        localFloorplans: [],
+        floorplanNotes: null
+      },
+      {
+        id: 'farglory-fengyun',
+        num: 2,
+        name: '遠雄峰蘊',
+        builder: '遠雄建設',
+        address: '高雄市三民區九如一路550號／臥龍路口（科工館特區）',
+        lat: 22.6401,
+        lng: 120.3268,
+        completion: '預計 2027 H2 完工',
+        unitPrice: '43～49 萬/坪',
+        totalPrice: '1,120～1,320 萬',
+        totalMax: 1320,
+        bathType: 'bath1',
+        bathLabel: '全為 1 衛浴',
+        specDetail: '約 24.5 坪（A6、B6、A11、B11戶）皆為 2房2廳1衛（配備少見的四件式獨立浴缸衛浴）',
+        homeTime: '約 9 分鐘（3.5 km）',
+        homeRoute: '沿九如一路西行接九如二路轉自立一路',
+        workTime: '約 16 分鐘（15.2 km）',
+        workMin: 16,
+        workRoute: '出社區即上國1九如交流道北上→鼎金系統轉國10至燕巢交流道',
+        nearestIC: '國1 九如交流道（367A）約 750 m',
+        transitNote: '步行約 350m 達台鐵科工館站＆輕軌 C30 科工館站（雙鐵交會）',
+        localFloorplans: [
+          { label: '峰蘊 B6 戶（約24.5坪｜2房2廳1衛・四件式衛浴）', src: './峰蘊B6.jpg' }
+        ],
+        floorplanNotes: {
+          title: '遠雄峰蘊 B6 戶｜約 24.5 坪（2房2廳1衛）格局解析',
+          points: [
+            '結構柱全數外推（四個角落黑柱）：室內無吃柱，客廳沙發牆與兩間臥室衣櫃皆方正好擺設。',
+            '2 房少見「四件式」豪華衛浴：進門右側衛浴同時配有獨立浴缸＋乾濕分離淋浴間，空間寬敞。',
+            '兩間臥室皆可放雙人床且有直接採光：主臥有獨立大面窗，次臥透過工作陽台側開窗採光。',
+            '賞屋留意重點：屬於「暗廳」設計（客廳透過廚房與陽台側間接採光），衛浴無開窗建議搭配暖風機／全熱交換器。'
+          ]
+        }
+      },
+      {
+        id: 'taipu-mingrihui3',
+        num: 3,
+        name: '太普明日匯III',
+        builder: '太普建設（尚未公開）',
+        unreleased: true,
+        address: '高雄市三民區中華二路×台鐵三塊厝站西側（鐵路綠園道首排）',
+        lat: 22.6392,
+        lng: 120.2938,
+        completion: '尚未正式公開（工程興建中）',
+        unitPrice: '待公開（預估 48～53 萬/坪）',
+        totalPrice: '待公開（尚未開案）',
+        totalMax: 9999,
+        bathType: 'bath2',
+        bathLabel: '預計雙衛浴為主',
+        specDetail: '基地約 1,404 坪、規劃約 400 餘戶（綠園道首排大2+1房主力雙衛浴，正式坪數與開價待建商公開）',
+        homeTime: '約 2 分鐘（0.45 km）',
+        homeRoute: '沿建國三路／三塊厝綠園道旁即達住家（距離最近）',
+        workTime: '約 19 分鐘（16.9 km）',
+        workMin: 19,
+        workRoute: '經中華二路北上接大中二路上國10至燕巢交流道',
+        nearestIC: '國10 左營端 約 5.0 km',
+        transitNote: '正對台鐵三塊厝站＆綠園道首排，步行可達未來捷運粉紅線／高雄車站',
+        localFloorplans: [],
+        floorplanNotes: null
+      },
+      {
+        id: 'xinkongshu',
+        num: 4,
+        name: '鑫空樹',
+        builder: '鑫龍騰開發',
+        address: '高雄市三民區民族一路218號（高醫大港生活圈）',
+        lat: 22.6486,
+        lng: 120.3134,
+        completion: '預計 2026 年新成屋',
+        unitPrice: '36～42 萬/坪',
+        totalPrice: '820～1,250 萬',
+        totalMax: 1250,
+        bathType: 'bath2',
+        bathLabel: '雙衛浴（全2衛）',
+        specDetail: '22.4～26.2 坪（不含車位）／含車位約 29.9～33 坪｜2房／1+1房戶型皆配置雙衛浴（主臥＋客用衛浴分開）',
+        homeTime: '約 6 分鐘（2.4 km）',
+        homeRoute: '沿民族一路南下接九如二路轉自立一路',
+        workTime: '約 15 分鐘（14.1 km）',
+        workMin: 15,
+        workRoute: '沿民族一路直行北上接鼎金系統上國10至燕巢交流道（路線最直順）',
+        nearestIC: '國1/國10 鼎金系統交流道 約 3.1 km',
+        transitNote: '步行約 250m 達興建中捷運黃線 Y9 大港站（民族／十全路口）',
+        localFloorplans: [
+          { label: '鑫空樹 A12 戶（建坪25.84坪／主建物15.8坪｜2房1廳2衛）', src: './鑫空樹A12.jpg' }
+        ],
+        floorplanNotes: {
+          title: '鑫空樹 A12 戶｜建坪 25.84 坪・主建物 15.8 坪（2房1廳2衛）格局解析',
+          points: [
+            '雙衛浴配置（加分項）：進門左側為兩套獨立乾濕分離衛浴（其中一間有開窗通風），兩人同住不搶廁所。',
+            '樑柱外推＋零走道：室內無多餘走道浪費坪效，客廳電視牆深度夠，餐桌與一字型廚房動線流暢。',
+            '獨立冷氣室外機空間：主臥外側設有專用冷氣室外機雨遮，不佔用工作陽台曬衣空間。',
+            '採光次臥與完整工作陽台：次臥有對外窗且可擺下雙人床與衣櫃，廚房旁連接方正工作陽台。'
+          ]
+        }
+      },
+      {
+        id: 'baoxiang-cangsanfeng',
+        num: 5,
+        name: '寶象藏三豐',
+        builder: '寶象建設',
+        address: '高雄市三民區大豐一路181號（近本館路600巷・國1東側）',
+        lat: 22.6562,
+        lng: 120.3348,
+        completion: '預計 2026 H2 完工',
+        unitPrice: '38～43 萬/坪',
+        totalPrice: '920～1,180 萬',
+        totalMax: 1180,
+        bathType: 'bath1',
+        bathLabel: '全為 1 衛浴',
+        specDetail: '21～27 坪 2房戶型均規劃為 2房1廳1衛（近本館路靜巷，高得房率）',
+        homeTime: '約 12 分鐘（4.9 km）',
+        homeRoute: '經本館路／建工路接民族一路轉九如二路至自立一路',
+        workTime: '約 15 分鐘（13.8 km）',
+        workMin: 15,
+        workRoute: '沿本館路／大中一路快速銜接國10鼎金系統直達燕巢交流道（全案最快）',
+        nearestIC: '國1/國10 鼎金系統交流道 約 2.2 km',
+        transitNote: '鄰近興建中捷運黃線 Y7 本館站（本館／建工路口）',
+        localFloorplans: [],
+        floorplanNotes: null
+      },
+      {
+        id: 'dengfeng-29',
+        num: 6,
+        name: '登豐29',
+        builder: '晟揚建設（城揚機構）',
+        address: '高雄市三民區大豐二路225號（大昌／覺民商圈）',
+        lat: 22.6468,
+        lng: 120.3315,
+        completion: '預計 2026 Q4 完工',
+        unitPrice: '39～44 萬/坪',
+        totalPrice: '890～1,150 萬',
+        totalMax: 1150,
+        bathType: 'bath1',
+        bathLabel: '全為 1 衛浴',
+        specDetail: '20.8～22.1 坪 2房戶型皆為 1衛浴規劃（2房1廳1衛／2房2廳1衛，總價門檻親民）',
+        homeTime: '約 11 分鐘（4.3 km）',
+        homeRoute: '沿覺民路西行接九如一路／九如二路轉自立一路',
+        workTime: '約 17 分鐘（15.4 km）',
+        workMin: 17,
+        workRoute: '經覺民路／九如交流道上國1北上轉國10至燕巢交流道',
+        nearestIC: '國1 九如交流道（367A）約 1.1 km',
+        transitNote: '步行約 650m 達興建中捷運黃線 Y8 高雄高工站＆輕軌 C28 站',
+        localFloorplans: [],
+        floorplanNotes: null
+      },
+      {
+        id: 'baoxiang-wenhuadou',
+        num: 7,
+        name: '寶象文化豆',
+        builder: '寶象建設',
+        address: '高雄市新興區五福一街／五福二路80巷1弄（文化中心・新堀江圈）',
+        lat: 22.6258,
+        lng: 120.3082,
+        completion: '預計 2026 Q3 完工',
+        unitPrice: '45～51 萬/坪',
+        totalPrice: '960～1,280 萬',
+        totalMax: 1280,
+        bathType: 'bath1',
+        bathLabel: '全為 1 衛浴',
+        specDetail: 'A1、A2、A5、A7、A8戶（18.3～24坪）2房皆為 1衛浴（三件式乾濕分離）；雙衛浴需至3房邊間才有',
+        homeTime: '約 7 分鐘（2.4 km）',
+        homeRoute: '沿五福二路／中華三路北上接自立一路',
+        workTime: '約 22 分鐘（18.2 km）',
+        workMin: 22,
+        workRoute: '經中正二路東行上國1中正交流道北上→鼎金系統轉國10至燕巢',
+        nearestIC: '國1 中正交流道（367B）約 2.9 km',
+        transitNote: '雙捷運步行圈：橘線 O6 信義國小站（約450m）＆紅線 R9 中央公園站（約650m）',
+        localFloorplans: [],
+        floorplanNotes: null
+      },
+      {
+        id: 'chengyang-twins',
+        num: 8,
+        name: '城揚Twin S',
+        builder: '城揚建設機構／晟揚建設',
+        address: '高雄市三民區大順二路733號（鼎山家樂福・灣兜旁）',
+        lat: 22.6528,
+        lng: 120.3208,
+        completion: '預計 2027 Q4 完工',
+        unitPrice: '46～48.5 萬/坪',
+        totalPrice: '1,150～1,300 萬',
+        totalMax: 1300,
+        bathType: 'bath2',
+        bathLabel: '雙衛浴（全2衛）',
+        specDetail: '21.5～23.0 坪（不含車位）／含車位約 27.1～28.4 坪｜2房戶型全數標配 2房1廳2衛',
+        homeTime: '約 9 分鐘（3.6 km）',
+        homeRoute: '經大順二路／建工路轉民族一路南下接九如二路至自立一路',
+        workTime: '約 17 分鐘（14.6 km）',
+        workMin: 17,
+        workRoute: '沿大順二路接民族一路／鼎金系統上國10至燕巢交流道',
+        nearestIC: '國1/國10 鼎金系統交流道 約 2.6 km',
+        transitNote: '步行約 335m 達輕軌 C28 高雄高工站＆興建中捷運黃線 Y8 高雄高工站',
+        localFloorplans: [],
+        floorplanNotes: null
+      }
+    ];
+
+    const HIGHWAY_INTERCHANGES = [
+      { name: '國1/國10 鼎金系統', lat: 22.6750, lng: 120.3289 },
+      { name: '國1 九如交流道(367A)', lat: 22.6393, lng: 120.3351 },
+      { name: '國1 建國交流道(367A)', lat: 22.6331, lng: 120.3357 },
+      { name: '國1 中正交流道(367B)', lat: 22.6272, lng: 120.3356 },
+      { name: '國10 左營端(大中/翠華)', lat: 22.6802, lng: 120.3125 },
+      { name: '國10 仁武交流道(6K)', lat: 22.6952, lng: 120.3545 },
+      { name: '國10 燕巢交流道(13K)', lat: 22.7556, lng: 120.3708 }
+    ];
+
+    // Transit Lines (Official routes; Yellow Line fully dashed as under construction)
+    const TRANSIT_LINES = [
+      {
+        name: '捷運紅線（營運中）',
+        color: '#ef4444',
+        dashed: false,
+        coords: [
+          [22.6875, 120.3082], // R16 左營
+          [22.6772, 120.3032], // R15 生態園區
+          [22.6665, 120.3031], // R14 巨蛋
+          [22.6573, 120.3033], // R13 凹子底
+          [22.6483, 120.3033], // R12 後驛
+          [22.6395, 120.3025], // R11 高雄車站
+          [22.6314, 120.3019], // R10 美麗島
+          [22.6238, 120.3013], // R9 中央公園
+          [22.6138, 120.3045]  // R8 三多商圈
+        ]
+      },
+      {
+        name: '捷運橘線（營運中）',
+        color: '#f97316',
+        dashed: false,
+        coords: [
+          [22.6285, 120.2835], // O2 鹽埕埔
+          [22.6295, 120.2942], // O4 前金
+          [22.6314, 120.3019], // O5 美麗島
+          [22.6312, 120.3115], // O6 信義國小
+          [22.6298, 120.3228], // O7 文化中心
+          [22.6282, 120.3318], // O8 五塊厝
+          [22.6268, 120.3368], // O9 技擊館
+          [22.6235, 120.3418]  // O10 衛武營
+        ]
+      },
+      {
+        name: '環狀輕軌（營運中）',
+        color: '#22c55e',
+        dashed: false,
+        coords: [
+          [22.6562, 120.2928], // C23 龍華國小
+          [22.6565, 120.3033], // C24 愛河之心
+          [22.6552, 120.3118], // C25 新上國小
+          [22.6542, 120.3175], // C26 灣仔內
+          [22.6531, 120.3228], // C27 鼎山街
+          [22.6502, 120.3258], // C28 高雄高工
+          [22.6458, 120.3264], // C29 樹德家商
+          [22.6395, 120.3269], // C30 科工館
+          [22.6345, 120.3262], // C31 聖功醫院
+          [22.6292, 120.3251]  // C32 凱旋公園
+        ]
+      },
+      {
+        name: '捷運黃線・建工民族線（興建中）',
+        color: '#facc15',
+        dashed: true,
+        coords: [
+          [22.6685, 120.3485], // Y5 澄清湖
+          [22.6625, 120.3415], // Y6 大華
+          [22.6558, 120.3338], // Y7 本館 (本館/建工)
+          [22.6506, 120.3252], // Y8 高雄高工 (建工/新民)
+          [22.6468, 120.3132], // Y9 大港 (民族/十全)
+          [22.6388, 120.3135], // Y10 民族 (民族/九如)
+          [22.6312, 120.3115], // Y11 信義國小
+          [22.6202, 120.3118], // Y12 四維行政中心
+          [22.6152, 120.3115], // Y13 三多市場
+          [22.6138, 120.3045], // Y14 三多商圈
+          [22.6105, 120.2952]  // Y15 旅運中心
+        ]
+      },
+      {
+        name: '捷運黃線・澄清五甲線（興建中）',
+        color: '#facc15',
+        dashed: true,
+        coords: [
+          [22.6685, 120.3485], // Y5 澄清湖
+          [22.6455, 120.3468], // Y16 寶業滯洪公園
+          [22.6342, 120.3448], // Y17 正義
+          [22.6235, 120.3418], // Y18 衛武營
+          [22.6085, 120.3422], // Y20 南京
+          [22.5925, 120.3208]  // Y23 前鎮高中
+        ]
+      }
+    ];
+
+    const YELLOW_STATIONS = [
+      { code: 'Y5', name: '澄清湖', lat: 22.6685, lng: 120.3485 },
+      { code: 'Y6', name: '大華', lat: 22.6625, lng: 120.3415 },
+      { code: 'Y7', name: '本館', lat: 22.6558, lng: 120.3338 },
+      { code: 'Y8', name: '高雄高工', lat: 22.6506, lng: 120.3252 },
+      { code: 'Y9', name: '大港', lat: 22.6468, lng: 120.3132 },
+      { code: 'Y10', name: '民族', lat: 22.6388, lng: 120.3135 },
+      { code: 'Y11', name: '信義國小', lat: 22.6312, lng: 120.3115 },
+      { code: 'Y16', name: '寶業滯洪公園', lat: 22.6455, lng: 120.3468 }
+    ];
+
+    // Initialize Map
+    const map = L.map('map', { zoomControl: false }).setView([22.6485, 120.3155], 13);
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19
+    }).addTo(map);
+
+    const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri',
+      maxZoom: 19
+    });
+
+    function toggleBasemap(isSat) {
+      if (isSat) {
+        map.removeLayer(darkTiles);
+        satTiles.addTo(map);
+      } else {
+        map.removeLayer(satTiles);
+        darkTiles.addTo(map);
+      }
+    }
+
+    // Layer groups
+    const transitLayer = L.layerGroup().addTo(map);
+    const icLayer = L.layerGroup().addTo(map);
+    const projectLayer = L.layerGroup().addTo(map);
+
+    // Draw Transit
+    TRANSIT_LINES.forEach(line => {
+      L.polyline(line.coords, {
+        color: line.color,
+        weight: line.dashed ? 4 : 4.5,
+        opacity: 0.88,
+        dashArray: line.dashed ? '8, 8' : null
+      }).bindTooltip(line.name, { sticky: true }).addTo(transitLayer);
+    });
+
+    YELLOW_STATIONS.forEach(st => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="station-dot" style="background:#facc15;" title="${st.code} ${st.name}"></div>`,
+        iconSize: [10, 10]
+      });
+      L.marker([st.lat, st.lng], { icon })
+        .bindTooltip(`🟡 ${st.code} ${st.name}（施工中）`, { direction: 'top' })
+        .addTo(transitLayer);
+    });
+
+    // Draw Highway Interchanges
+    HIGHWAY_INTERCHANGES.forEach(ic => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin-ic">${ic.name}</div>`,
+        iconSize: [0, 0]
+      });
+      L.marker([ic.lat, ic.lng], { icon }).addTo(icLayer);
+    });
+
+    // Draw Personal Landmarks
+    const anchorMarkers = {};
+    PERSONAL_LANDMARKS.forEach(lm => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin-anchor ${lm.type === 'work' ? 'work' : ''}">${lm.short}</div>`,
+        iconSize: [0, 0]
+      });
+      const m = L.marker([lm.lat, lm.lng], { icon, zIndexOffset: 800 })
+        .bindPopup(`<div class="popup-card"><div class="popup-title">${lm.name}</div><div class="popup-addr" style="margin-top:4px;margin-bottom:0;">${lm.desc}</div></div>`, { minWidth: 280 })
+        .addTo(map);
+      anchorMarkers[lm.id] = m;
+    });
+
+    function flyToAnchor(id) {
+      const lm = PERSONAL_LANDMARKS.find(x => x.id === id);
+      if (!lm) return;
+      map.flyTo([lm.lat, lm.lng], 15, { duration: 0.8 });
+      setTimeout(() => anchorMarkers[id].openPopup(), 450);
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function toggleLayer(type, show) {
+      const grp = type === 'transit' ? transitLayer : icLayer;
+      if (show) grp.addTo(map);
+      else map.removeLayer(grp);
+    }
+
+    // LocalStorage extra uploaded floorplans
+    const LS_KEY = 'kh_real_estate_extra_fp_v1';
+    function getExtraFpMap() {
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveExtraFpMap(obj) {
+      localStorage.setItem(LS_KEY, JSON.stringify(obj));
+    }
+
+    function getAllFloorplansForProject(p) {
+      const extra = getExtraFpMap()[p.id] || [];
+      return [
+        ...(p.localFloorplans || []).map((item, idx) => ({ ...item, isBuiltIn: true, idx })),
+        ...extra.map((item, idx) => ({ ...item, isBuiltIn: false, idx }))
+      ];
+    }
+
+    // Build Popup HTML
+    function buildPopupHTML(p) {
+      const bathClass = p.bathType === 'bath2' ? 'green' : (p.bathType === 'both' ? 'blue' : '');
+      const fps = getAllFloorplansForProject(p);
+      const fpBtnText = fps.length > 0
+        ? `🖼️ 查看 2 房格局平面圖（已載入 ${fps.length} 張）`
+        : (p.floorplanNotes ? '📋 查看 2 房格局解析／上傳圖檔' : '🖼️ 查看／補充上傳 2 房格局圖');
+
+      return `
+        <div class="popup-card">
+          <div class="popup-header">
+            <span class="badge-num">${p.num}</span>
+            <span class="popup-title">${p.name}</span>
+            <span class="popup-builder">${p.builder}</span>
+          </div>
+          <div class="popup-addr">📍 ${p.address}</div>
+
+          <div class="popup-spec-box">
+            <div class="spec-row">
+              <span class="spec-label">🗓️ 何時完工：</span>
+              <span class="spec-val blue">${p.completion}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">💰 2房平均單價：</span>
+              <span class="spec-val red">${p.unitPrice}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">🏷️ 只看2房總價：</span>
+              <span class="spec-val">${p.totalPrice}</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">🚿 2房衛浴配置：</span>
+              <span class="spec-val ${bathClass}">${p.bathLabel}</span>
+            </div>
+            <div class="spec-note">📐 <strong>坪數與格局：</strong>${p.specDetail}</div>
+          </div>
+
+          <div class="popup-commute">
+            <div class="commute-line">
+              <span>🏠 離住家（自立一路85巷）</span>
+              <span>${p.homeTime}</span>
+            </div>
+            <div class="commute-desc">${p.homeRoute}</div>
+
+            <div class="commute-line">
+              <span>🏢 離公司（燕巢義大路1號）</span>
+              <span>${p.workTime}</span>
+            </div>
+            <div class="commute-desc">${p.workRoute}</div>
+
+            <div style="font-size:11.5px;color:#15803d;font-weight:700;">🛣️ 最近交流道：${p.nearestIC}</div>
+            <div style="font-size:11.5px;color:#334155;margin-top:2px;">🚇 軌道機能：${p.transitNote}</div>
+          </div>
+
+          <button class="popup-fp-btn" onclick="openFloorplanModal('${p.id}')">${fpBtnText}</button>
+        </div>
+      `;
+    }
+
+    // Render Markers & Sidebar
+    let currentFilter = 'all';
+    const projectMarkers = {};
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderProjects();
+    }
+
+    function renderProjects() {
+      projectLayer.clearLayers();
+      const listEl = document.getElementById('project-list');
+      listEl.innerHTML = '';
+
+      const filtered = PROJECTS.filter(p => {
+        if (currentFilter === 'bath2') return p.bathType === 'bath2' || p.bathType === 'both';
+        if (currentFilter === 'under1200') return p.totalMax <= 1200;
+        if (currentFilter === 'fastwork') return p.workMin <= 18;
+        return true;
+      });
+
+      filtered.forEach(p => {
+        // Map Marker
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="pin-project ${p.unreleased ? 'unreleased' : ''}"><span>${p.num}</span> ${p.name}</div>`,
+          iconSize: [0, 0]
+        });
+        const marker = L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
+          .bindPopup(() => buildPopupHTML(p), { minWidth: 335, maxWidth: 400 })
+          .addTo(projectLayer);
+        projectMarkers[p.id] = marker;
+
+        // Sidebar Card
+        const fps = getAllFloorplansForProject(p);
+        const bathCls = p.bathType === 'bath2' ? 'bath-2' : (p.bathType === 'both' ? 'bath-both' : '');
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-title-group">
+              <span class="badge-num">${p.num}</span>
+              <span class="card-title">${p.name}</span>
+            </div>
+            <span class="builder-tag">${p.builder}</span>
+          </div>
+          <div class="card-addr">📍 ${p.address}</div>
+          <div class="card-metrics">
+            <div class="metric-box">
+              <span>2房單價</span>
+              <strong class="price">${p.unitPrice.replace(' 萬/坪','萬')}</strong>
+            </div>
+            <div class="metric-box">
+              <span>2房總價帶</span>
+              <strong>${p.totalPrice.replace(' 萬','萬')}</strong>
+            </div>
+            <div class="metric-box">
+              <span>2房衛浴</span>
+              <strong class="${bathCls}">${p.bathLabel}</strong>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="commute-mini">
+              <span>🏠 ${p.homeTime.split('（')[0]}</span>
+              <span>🏢 ${p.workTime.split('（')[0]}</span>
+            </div>
+            <button class="fp-btn-mini ${fps.length > 0 ? 'has-img' : ''}" onclick="event.stopPropagation(); openFloorplanModal('${p.id}')">
+              🖼️ ${fps.length > 0 ? `格局圖 (${fps.length})` : '格局圖'}
+            </button>
+          </div>
+        `;
+        card.onclick = () => {
+          document.querySelectorAll('.project-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          map.flyTo([p.lat, p.lng], 15, { duration: 0.7 });
+          setTimeout(() => marker.openPopup(), 400);
+          document.getElementById('sidebar').classList.remove('open');
+        };
+        listEl.appendChild(card);
+      });
+    }
+
+    // Floorplan Modal Logic
+    let activeModalProjectId = PROJECTS[0].id;
+
+    function openFloorplanModal(projectId) {
+      activeModalProjectId = projectId;
+      renderModalContent();
+      document.getElementById('fp-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('fp-modal').classList.remove('open');
+    }
+
+    function renderModalContent() {
+      const p = PROJECTS.find(x => x.id === activeModalProjectId) || PROJECTS[0];
+      document.getElementById('modal-title').innerHTML = `<span class="badge-num">${p.num}</span> ${p.name}｜2 房格局平面圖與解析`;
+      document.getElementById('modal-sub').textContent = `${p.specDetail}`;
+
+      // Tabs
+      const tabsEl = document.getElementById('modal-tabs');
+      tabsEl.innerHTML = '';
+      PROJECTS.forEach(item => {
+        const count = getAllFloorplansForProject(item).length;
+        const tab = document.createElement('button');
+        tab.className = `modal-tab ${item.id === p.id ? 'active' : ''}`;
+        tab.textContent = `${item.num}. ${item.name}${count > 0 ? ` (${count})` : ''}`;
+        tab.onclick = () => {
+          activeModalProjectId = item.id;
+          renderModalContent();
+        };
+        tabsEl.appendChild(tab);
+      });
+
+      // Body
+      const bodyEl = document.getElementById('modal-body');
+      let html = '';
+
+      if (p.floorplanNotes) {
+        html += `
+          <div class="analysis-box">
+            <h3>📋 ${p.floorplanNotes.title}</h3>
+            <ul>
+              ${p.floorplanNotes.points.map(pt => `<li>${pt}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      const fps = getAllFloorplansForProject(p);
+      if (fps.length > 0) {
+        html += `<div class="img-gallery">`;
+        fps.forEach(fp => {
+          html += `
+            <div class="img-card">
+              <div class="img-card-top">
+                <span>📐 <strong>${fp.label}</strong> ${fp.isBuiltIn ? '（同資料夾內建圖檔）' : '（本機補充上傳）'}</span>
+                ${!fp.isBuiltIn ? `<button class="btn-del-img" onclick="deleteExtraFp('${p.id}', ${fp.idx})">刪除</button>` : ''}
+              </div>
+              <img src="${fp.src}" alt="${fp.label}" onclick="window.open(this.src, '_blank')" onerror="this.alt='找不到同資料夾圖檔：' + this.getAttribute('src') + '（請確認圖片與 index.html 放在同一個資料夾，且檔名大小寫完全一致）'" />
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `
+          <div class="empty-fp">
+            <div style="font-size:1.6rem;margin-bottom:6px;">📐</div>
+            <strong style="color:#e2e8f0;">尚未掛載「${p.name}」的格局圖檔</strong><br/>
+            你可以點擊右上角 <strong>「📁 補充上傳本機圖檔」</strong> 先在目前瀏覽器檢視；<br/>
+            若要分享給家人一同觀看，把圖檔放進與 <code>index.html</code> 同一個資料夾並加入設定即可！
+          </div>
+        `;
+      }
+
+      bodyEl.innerHTML = html;
+    }
+
+    function handleLocalUpload(evt) {
+      const files = Array.from(evt.target.files || []);
+      if (!files.length) return;
+      const mapData = getExtraFpMap();
+      if (!mapData[activeModalProjectId]) mapData[activeModalProjectId] = [];
+
+      let done = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          mapData[activeModalProjectId].push({
+            label: file.name,
+            src: e.target.result
+          });
+          done++;
+          if (done === files.length) {
+            saveExtraFpMap(mapData);
+            renderModalContent();
+            renderProjects();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      evt.target.value = '';
+    }
+
+    function deleteExtraFp(projectId, idx) {
+      const mapData = getExtraFpMap();
+      if (mapData[projectId]) {
+        mapData[projectId].splice(idx, 1);
+        saveExtraFpMap(mapData);
+        renderModalContent();
+        renderProjects();
+      }
+    }
+
+    renderProjects();
+  </script>
+</body>
+</html>
