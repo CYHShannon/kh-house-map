@@ -737,7 +737,7 @@
     <div class="layer-bar">
       <label><input type="checkbox" id="chk-transit" checked onchange="toggleLayer('transit', this.checked)" /> 捷運／輕軌／黃線(虛線)</label>
       <label><input type="checkbox" id="chk-ic" checked onchange="toggleLayer('ic', this.checked)" /> 國道交流道</label>
-      <label><input type="checkbox" id="chk-sat" onchange="toggleBasemap(this.checked)" /> 衛星混合圖</label>
+      <label><input type="checkbox" id="chk-roads" onchange="toggleStreetOverlay(this.checked)" /> 道路線條疊加</label>
     </div>
 
     <div id="project-list"></div>
@@ -765,8 +765,6 @@
           <p id="modal-sub">同資料夾相對路徑圖片＋本機補充上傳</p>
         </div>
         <div class="modal-actions">
-          <input type="file" id="fp-file-input" accept="image/*" multiple style="display:none" onchange="handleLocalUpload(event)" />
-          <button class="btn-upload" onclick="document.getElementById('fp-file-input').click()">📁 補充上傳本機圖檔</button>
           <button class="btn-close-modal" onclick="closeModal()">×</button>
         </div>
       </div>
@@ -805,9 +803,9 @@
         num: 1,
         name: '善寬UNI',
         builder: '善寬建設',
-        address: '高雄市三民區中華二路157巷（中都生活圈）',
-        lat: 22.6442,
-        lng: 120.2932,
+        address: '高雄市三民區中華二路157巷附近',
+        lat: 22.6429,
+        lng: 120.2907,
         completion: '預計 2027 Q1 完工',
         unitPrice: '45～52 萬/坪',
         totalPrice: '1,030～1,410 萬',
@@ -830,9 +828,9 @@
         num: 2,
         name: '遠雄峰蘊',
         builder: '遠雄建設',
-        address: '高雄市三民區九如一路550號／臥龍路口（科工館特區）',
-        lat: 22.6401,
-        lng: 120.3268,
+        address: '高雄市三民區九如一路、覺民路531巷口（接待中心：九如一路550號）',
+        lat: 22.6395,
+        lng: 120.3264,
         completion: '預計 2027 H2 完工',
         unitPrice: '43～49 萬/坪',
         totalPrice: '1,120～1,320 萬',
@@ -846,7 +844,7 @@
         workMin: 16,
         workRoute: '出社區即上國1九如交流道北上→鼎金系統轉國10至燕巢交流道',
         nearestIC: '國1 九如交流道（367A）約 750 m',
-        transitNote: '步行約 350m 達台鐵科工館站＆輕軌 C30 科工館站（雙鐵交會）',
+        transitNote: '實際步行距離與輕軌／台鐵站點請以現場與地圖實測為準',
         localFloorplans: [
           { label: '峰蘊 B6 戶（約24.5坪｜2房2廳1衛・四件式衛浴）', src: './峰蘊B6.jpg' }
         ],
@@ -926,9 +924,9 @@
         num: 5,
         name: '寶象藏三豐',
         builder: '寶象建設',
-        address: '高雄市三民區大豐一路181號（近本館路600巷・國1東側）',
-        lat: 22.6562,
-        lng: 120.3348,
+        address: '高雄市三民區大豐一路附近',
+        lat: 22.6580,
+        lng: 120.3309,
         completion: '預計 2026 H2 完工',
         unitPrice: '38～43 萬/坪',
         totalPrice: '920～1,180 萬',
@@ -951,9 +949,9 @@
         num: 6,
         name: '登豐29',
         builder: '晟揚建設（城揚機構）',
-        address: '高雄市三民區大豐二路225號（大昌／覺民商圈）',
-        lat: 22.6468,
-        lng: 120.3315,
+        address: '高雄市三民區大豐二路225號',
+        lat: 22.6459,
+        lng: 120.3310,
         completion: '預計 2026 Q4 完工',
         unitPrice: '39～44 萬/坪',
         totalPrice: '890～1,150 萬',
@@ -976,9 +974,9 @@
         num: 7,
         name: '寶象文化豆',
         builder: '寶象建設',
-        address: '高雄市新興區五福一街／五福二路80巷1弄（文化中心・新堀江圈）',
-        lat: 22.6258,
-        lng: 120.3082,
+        address: '高雄市新興區五福二路80巷1弄附近',
+        lat: 22.6266,
+        lng: 120.3087,
         completion: '預計 2026 Q3 完工',
         unitPrice: '45～51 萬/坪',
         totalPrice: '960～1,280 萬',
@@ -1001,9 +999,9 @@
         num: 8,
         name: '城揚Twin S',
         builder: '城揚建設機構／晟揚建設',
-        address: '高雄市三民區大順二路733號（鼎山家樂福・灣兜旁）',
-        lat: 22.6528,
-        lng: 120.3208,
+        address: '高雄市三民區大順二路（接待會館：建工路597號）',
+        lat: 22.6493,
+        lng: 120.3248,
         completion: '預計 2027 Q4 完工',
         unitPrice: '46～48.5 萬/坪',
         totalPrice: '1,150～1,300 萬',
@@ -1132,24 +1130,20 @@
     const map = L.map('map', { zoomControl: false }).setView([22.6485, 120.3155], 13);
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri World Imagery',
       maxZoom: 19
     }).addTo(map);
 
-    const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: '&copy; Esri',
-      maxZoom: 19
+    const streetOverlayTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri Transportation',
+      maxZoom: 19,
+      opacity: 0.72
     });
 
-    function toggleBasemap(isSat) {
-      if (isSat) {
-        map.removeLayer(darkTiles);
-        satTiles.addTo(map);
-      } else {
-        map.removeLayer(satTiles);
-        darkTiles.addTo(map);
-      }
+    function toggleStreetOverlay(show) {
+      if (show) streetOverlayTiles.addTo(map);
+      else map.removeLayer(streetOverlayTiles);
     }
 
     // Layer groups
@@ -1219,22 +1213,8 @@
       else map.removeLayer(grp);
     }
 
-    // LocalStorage extra uploaded floorplans
-    const LS_KEY = 'kh_real_estate_extra_fp_v1';
-    function getExtraFpMap() {
-      try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
-      catch { return {}; }
-    }
-    function saveExtraFpMap(obj) {
-      localStorage.setItem(LS_KEY, JSON.stringify(obj));
-    }
-
     function getAllFloorplansForProject(p) {
-      const extra = getExtraFpMap()[p.id] || [];
-      return [
-        ...(p.localFloorplans || []).map((item, idx) => ({ ...item, isBuiltIn: true, idx })),
-        ...extra.map((item, idx) => ({ ...item, isBuiltIn: false, idx }))
-      ];
+      return p.localFloorplans || [];
     }
 
     // Build Popup HTML
@@ -1243,7 +1223,7 @@
       const fps = getAllFloorplansForProject(p);
       const fpBtnText = fps.length > 0
         ? `🖼️ 查看 2 房格局平面圖（已載入 ${fps.length} 張）`
-        : (p.floorplanNotes ? '📋 查看 2 房格局解析／上傳圖檔' : '🖼️ 查看／補充上傳 2 房格局圖');
+        : (p.floorplanNotes ? '📋 查看 2 房格局解析' : '🖼️ 查看 2 房格局圖');
 
       return `
         <div class="popup-card">
@@ -1436,8 +1416,7 @@
           html += `
             <div class="img-card">
               <div class="img-card-top">
-                <span>📐 <strong>${fp.label}</strong> ${fp.isBuiltIn ? '（同資料夾內建圖檔）' : '（本機補充上傳）'}</span>
-                ${!fp.isBuiltIn ? `<button class="btn-del-img" onclick="deleteExtraFp('${p.id}', ${fp.idx})">刪除</button>` : ''}
+                <span>📐 <strong>${fp.label}</strong>（同資料夾圖檔）</span>
               </div>
               <img src="${fp.src}" alt="${fp.label}" onclick="window.open(this.src, '_blank')" onerror="this.alt='找不到同資料夾圖檔：' + this.getAttribute('src') + '（請確認圖片與 index.html 放在同一個資料夾，且檔名大小寫完全一致）'" />
             </div>
@@ -1449,49 +1428,12 @@
           <div class="empty-fp">
             <div style="font-size:1.6rem;margin-bottom:6px;">📐</div>
             <strong style="color:#e2e8f0;">尚未掛載「${p.name}」的格局圖檔</strong><br/>
-            你可以點擊右上角 <strong>「📁 補充上傳本機圖檔」</strong> 先在目前瀏覽器檢視；<br/>
-            若要分享給家人一同觀看，把圖檔放進與 <code>index.html</code> 同一個資料夾並加入設定即可！
+            將格局圖檔放進與 <code>index.html</code> 同一個資料夾，並將檔名加入該建案的設定後上傳即可顯示。
           </div>
         `;
       }
 
       bodyEl.innerHTML = html;
-    }
-
-    function handleLocalUpload(evt) {
-      const files = Array.from(evt.target.files || []);
-      if (!files.length) return;
-      const mapData = getExtraFpMap();
-      if (!mapData[activeModalProjectId]) mapData[activeModalProjectId] = [];
-
-      let done = 0;
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          mapData[activeModalProjectId].push({
-            label: file.name,
-            src: e.target.result
-          });
-          done++;
-          if (done === files.length) {
-            saveExtraFpMap(mapData);
-            renderModalContent();
-            renderProjects();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      evt.target.value = '';
-    }
-
-    function deleteExtraFp(projectId, idx) {
-      const mapData = getExtraFpMap();
-      if (mapData[projectId]) {
-        mapData[projectId].splice(idx, 1);
-        saveExtraFpMap(mapData);
-        renderModalContent();
-        renderProjects();
-      }
     }
 
     renderProjects();
