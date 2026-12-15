@@ -293,8 +293,29 @@
       display: inline-block;
     }
 
-    /* Custom Markers */
+    /* Custom Markers — Properly Anchored at Exact Geographic Point */
+    .marker-wrap {
+      position: relative;
+      width: 0;
+      height: 0;
+      overflow: visible;
+    }
+    .marker-dot-core {
+      position: absolute;
+      left: -4px;
+      top: -4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    }
     .pin-project {
+      position: absolute;
+      left: 0;
+      bottom: 6px;
+      transform: translateX(-50%);
       background: #2563eb;
       color: #fff;
       border: 2px solid #ffffff;
@@ -303,14 +324,29 @@
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+    .pin-project::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      border-width: 6px 5px 0 5px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
     }
     .pin-project.unreleased { background: #64748b; }
+
     .pin-anchor {
+      position: absolute;
+      left: 0;
+      top: 7px;
+      transform: translateX(-50%);
       background: #dc2626;
       color: #fff;
       border: 2px solid #fef08a;
@@ -319,12 +355,16 @@
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.5);
-      transform: translate(-50%, -50%);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.55);
+      cursor: pointer;
     }
     .pin-anchor.work { background: #7c3aed; }
+
     .pin-ic {
-      background: #15803d;
+      position: absolute;
+      left: 8px;
+      top: -11px;
+      background: rgba(21, 128, 61, 0.94);
       color: #ffffff;
       border: 1.5px solid #bbf7d0;
       border-radius: 999px;
@@ -333,15 +373,29 @@
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0,0,0,0.45);
-      transform: translate(-50%, -50%);
+      pointer-events: auto;
     }
+    .pin-ic-dot {
+      position: absolute;
+      left: -4px;
+      top: -4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    }
+
     .station-dot {
+      position: absolute;
+      left: -4.5px;
+      top: -4.5px;
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
-      transform: translate(-50%, -50%);
+      border: 2px solid #1e293b;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.75);
     }
 
     /* Leaflet Popup Styling Fix */
@@ -969,32 +1023,33 @@
       }
     ];
 
+    // Exact Calibrated Highway Interchange Coordinates (on actual ramp junctions)
     const HIGHWAY_INTERCHANGES = [
-      { name: '國1/國10 鼎金系統', lat: 22.6750, lng: 120.3289 },
-      { name: '國1 九如交流道(367A)', lat: 22.6393, lng: 120.3351 },
-      { name: '國1 建國交流道(367A)', lat: 22.6331, lng: 120.3357 },
-      { name: '國1 中正交流道(367B)', lat: 22.6272, lng: 120.3356 },
-      { name: '國10 左營端(大中/翠華)', lat: 22.6802, lng: 120.3125 },
+      { name: '國1/國10 鼎金系統', lat: 22.6768, lng: 120.3316 },
+      { name: '國1 九如交流道(367A)', lat: 22.6393, lng: 120.3346 },
+      { name: '國1 建國交流道(367A)', lat: 22.6331, lng: 120.3352 },
+      { name: '國1 中正交流道(367B)', lat: 22.6272, lng: 120.3353 },
+      { name: '國10 左營端(大中/翠華)', lat: 22.6816, lng: 120.3122 },
       { name: '國10 仁武交流道(6K)', lat: 22.6952, lng: 120.3545 },
       { name: '國10 燕巢交流道(13K)', lat: 22.7556, lng: 120.3708 }
     ];
 
-    // Transit Lines (Official routes; Yellow Line fully dashed as under construction)
+    // Calibrated Kaohsiung MRT, LRT & Yellow Line (Under Construction) Coordinates
     const TRANSIT_LINES = [
       {
         name: '捷運紅線（營運中）',
         color: '#ef4444',
         dashed: false,
         coords: [
-          [22.6875, 120.3082], // R16 左營
-          [22.6772, 120.3032], // R15 生態園區
-          [22.6665, 120.3031], // R14 巨蛋
-          [22.6573, 120.3033], // R13 凹子底
-          [22.6483, 120.3033], // R12 後驛
-          [22.6395, 120.3025], // R11 高雄車站
-          [22.6314, 120.3019], // R10 美麗島
-          [22.6238, 120.3013], // R9 中央公園
-          [22.6138, 120.3045]  // R8 三多商圈
+          [22.6876, 120.3075], // R16 左營（高鐵站前）
+          [22.6770, 120.3065], // R15 生態園區（博愛三路）
+          [22.6665, 120.3031], // R14 巨蛋（博愛二路）
+          [22.6573, 120.3032], // R13 凹子底（博愛二路）
+          [22.6483, 120.3033], // R12 後驛（博愛一路）
+          [22.6396, 120.3025], // R11 高雄車站
+          [22.6314, 120.3019], // R10 美麗島（中山一路）
+          [22.6238, 120.3013], // R9 中央公園（中山一路）
+          [22.6138, 120.3045]  // R8 三多商圈（中山二路）
         ]
       },
       {
@@ -1002,60 +1057,60 @@
         color: '#f97316',
         dashed: false,
         coords: [
-          [22.6285, 120.2835], // O2 鹽埕埔
-          [22.6295, 120.2942], // O4 前金
-          [22.6314, 120.3019], // O5 美麗島
-          [22.6312, 120.3115], // O6 信義國小
-          [22.6298, 120.3228], // O7 文化中心
-          [22.6282, 120.3318], // O8 五塊厝
-          [22.6268, 120.3368], // O9 技擊館
+          [22.6285, 120.2835], // O2 鹽埕埔（大勇路）
+          [22.6295, 120.2942], // O4 前金（中正四路）
+          [22.6314, 120.3019], // O5 美麗島（中正/中山）
+          [22.6312, 120.3115], // O6 信義國小（中正/民族）
+          [22.6298, 120.3210], // O7 文化中心（中正/和平）
+          [22.6284, 120.3302], // O8 五塊厝（中正/福德）
+          [22.6272, 120.3358], // O9 苓雅運動園區（中正/高速公路西側）
           [22.6235, 120.3418]  // O10 衛武營
         ]
       },
       {
-        name: '環狀輕軌（營運中）',
+        name: '環狀輕軌（營運中・大順路廊）',
         color: '#22c55e',
         dashed: false,
         coords: [
-          [22.6562, 120.2928], // C23 龍華國小
-          [22.6565, 120.3033], // C24 愛河之心
-          [22.6552, 120.3118], // C25 新上國小
-          [22.6542, 120.3175], // C26 灣仔內
-          [22.6531, 120.3228], // C27 鼎山街
-          [22.6502, 120.3258], // C28 高雄高工
-          [22.6458, 120.3264], // C29 樹德家商
-          [22.6395, 120.3269], // C30 科工館
-          [22.6345, 120.3262], // C31 聖功醫院
-          [22.6292, 120.3251]  // C32 凱旋公園
+          [22.6556, 120.2925], // C23 龍華國小（大順一路）
+          [22.6562, 120.3032], // C24 愛河之心（大順一路/博愛）
+          [22.6552, 120.3112], // C25 新上國小（大順一路/自由）
+          [22.6540, 120.3175], // C26 灣仔內（大順二路/民族）
+          [22.6528, 120.3218], // C27 鼎山街（大順二路/鼎山）
+          [22.6498, 120.3248], // C28 高雄高工（大順二路/建工）
+          [22.6455, 120.3258], // C29 樹德家商（大順二路/建興）
+          [22.6396, 120.3266], // C30 科工館（大順三路/九如）
+          [22.6345, 120.3258], // C31 聖功醫院（大順三路/建國）
+          [22.6295, 120.3248]  // C32 凱旋公園（中正/大順）
         ]
       },
       {
-        name: '捷運黃線・建工民族線（興建中）',
+        name: '捷運黃線・建工民族線（興建中・虛線）',
         color: '#facc15',
         dashed: true,
         coords: [
-          [22.6685, 120.3485], // Y5 澄清湖
-          [22.6625, 120.3415], // Y6 大華
-          [22.6558, 120.3338], // Y7 本館 (本館/建工)
-          [22.6506, 120.3252], // Y8 高雄高工 (建工/新民)
-          [22.6468, 120.3132], // Y9 大港 (民族/十全)
-          [22.6388, 120.3135], // Y10 民族 (民族/九如)
-          [22.6312, 120.3115], // Y11 信義國小
-          [22.6202, 120.3118], // Y12 四維行政中心
-          [22.6152, 120.3115], // Y13 三多市場
-          [22.6138, 120.3045], // Y14 三多商圈
+          [22.6685, 120.3485], // Y5 澄清湖（大埤路）
+          [22.6625, 120.3415], // Y6 大華（本館路）
+          [22.6560, 120.3338], // Y7 本館（本館/建工路口）
+          [22.6502, 120.3248], // Y8 高雄高工（建工/大順路口）
+          [22.6468, 120.3155], // Y9 大港（民族/十全路口）
+          [22.6388, 120.3152], // Y10 民族（民族/九如路口）
+          [22.6312, 120.3115], // Y11 信義國小（民族/中正路口）
+          [22.6202, 120.3118], // Y12 四維行政中心（民權/四維）
+          [22.6152, 120.3115], // Y13 三多市場（民權/三多）
+          [22.6138, 120.3045], // Y14 三多商圈（三多/中山）
           [22.6105, 120.2952]  // Y15 旅運中心
         ]
       },
       {
-        name: '捷運黃線・澄清五甲線（興建中）',
+        name: '捷運黃線・澄清五甲線（興建中・虛線）',
         color: '#facc15',
         dashed: true,
         coords: [
           [22.6685, 120.3485], // Y5 澄清湖
-          [22.6455, 120.3468], // Y16 寶業滯洪公園
-          [22.6342, 120.3448], // Y17 正義
-          [22.6235, 120.3418], // Y18 衛武營
+          [22.6455, 120.3468], // Y16 寶業滯洪公園（澄清路）
+          [22.6342, 120.3448], // Y17 正義（澄清/九如）
+          [22.6235, 120.3418], // Y18 衛武營（澄清/三多）
           [22.6085, 120.3422], // Y20 南京
           [22.5925, 120.3208]  // Y23 前鎮高中
         ]
@@ -1065,10 +1120,10 @@
     const YELLOW_STATIONS = [
       { code: 'Y5', name: '澄清湖', lat: 22.6685, lng: 120.3485 },
       { code: 'Y6', name: '大華', lat: 22.6625, lng: 120.3415 },
-      { code: 'Y7', name: '本館', lat: 22.6558, lng: 120.3338 },
-      { code: 'Y8', name: '高雄高工', lat: 22.6506, lng: 120.3252 },
-      { code: 'Y9', name: '大港', lat: 22.6468, lng: 120.3132 },
-      { code: 'Y10', name: '民族', lat: 22.6388, lng: 120.3135 },
+      { code: 'Y7', name: '本館', lat: 22.6560, lng: 120.3338 },
+      { code: 'Y8', name: '高雄高工', lat: 22.6502, lng: 120.3248 },
+      { code: 'Y9', name: '大港', lat: 22.6468, lng: 120.3155 },
+      { code: 'Y10', name: '民族', lat: 22.6388, lng: 120.3152 },
       { code: 'Y11', name: '信義國小', lat: 22.6312, lng: 120.3115 },
       { code: 'Y16', name: '寶業滯洪公園', lat: 22.6455, lng: 120.3468 }
     ];
@@ -1107,7 +1162,7 @@
       L.polyline(line.coords, {
         color: line.color,
         weight: line.dashed ? 4 : 4.5,
-        opacity: 0.88,
+        opacity: 0.9,
         dashArray: line.dashed ? '8, 8' : null
       }).bindTooltip(line.name, { sticky: true }).addTo(transitLayer);
     });
@@ -1115,31 +1170,34 @@
     YELLOW_STATIONS.forEach(st => {
       const icon = L.divIcon({
         className: '',
-        html: `<div class="station-dot" style="background:#facc15;" title="${st.code} ${st.name}"></div>`,
-        iconSize: [10, 10]
+        html: `<div class="marker-wrap"><div class="station-dot" style="background:#facc15;" title="${st.code} ${st.name}"></div></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       });
       L.marker([st.lat, st.lng], { icon })
         .bindTooltip(`🟡 ${st.code} ${st.name}（施工中）`, { direction: 'top' })
         .addTo(transitLayer);
     });
 
-    // Draw Highway Interchanges
+    // Draw Highway Interchanges (zero-size iconAnchor so dot pins exact ramp coordinate)
     HIGHWAY_INTERCHANGES.forEach(ic => {
       const icon = L.divIcon({
         className: '',
-        html: `<div class="pin-ic">${ic.name}</div>`,
-        iconSize: [0, 0]
+        html: `<div class="marker-wrap"><div class="pin-ic-dot"></div><div class="pin-ic">${ic.name}</div></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       });
       L.marker([ic.lat, ic.lng], { icon }).addTo(icLayer);
     });
 
-    // Draw Personal Landmarks
+    // Draw Personal Landmarks (label hangs below exact coordinate dot)
     const anchorMarkers = {};
     PERSONAL_LANDMARKS.forEach(lm => {
       const icon = L.divIcon({
         className: '',
-        html: `<div class="pin-anchor ${lm.type === 'work' ? 'work' : ''}">${lm.short}</div>`,
-        iconSize: [0, 0]
+        html: `<div class="marker-wrap"><div class="marker-dot-core" style="background:#fef08a;"></div><div class="pin-anchor ${lm.type === 'work' ? 'work' : ''}">${lm.short}</div></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       });
       const m = L.marker([lm.lat, lm.lng], { icon, zIndexOffset: 800 })
         .bindPopup(`<div class="popup-card"><div class="popup-title">${lm.name}</div><div class="popup-addr" style="margin-top:4px;margin-bottom:0;">${lm.desc}</div></div>`, { minWidth: 280 })
@@ -1262,11 +1320,12 @@
       });
 
       filtered.forEach(p => {
-        // Map Marker
+        // Map Marker (zero-size iconAnchor + pointer tip directly over exact building coordinate dot)
         const icon = L.divIcon({
           className: '',
-          html: `<div class="pin-project ${p.unreleased ? 'unreleased' : ''}"><span>${p.num}</span> ${p.name}</div>`,
-          iconSize: [0, 0]
+          html: `<div class="marker-wrap"><div class="marker-dot-core"></div><div class="pin-project ${p.unreleased ? 'unreleased' : ''}"><span>${p.num}</span> ${p.name}</div></div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
         });
         const marker = L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 })
           .bindPopup(() => buildPopupHTML(p), { minWidth: 335, maxWidth: 400 })
