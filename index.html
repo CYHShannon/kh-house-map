@@ -728,23 +728,26 @@
     </div>
 
     <div class="filter-bar">
-      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 8 案</button>
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 9 案</button>
       <button class="filter-chip" data-filter="bath2" onclick="setFilter('bath2', this)">2房有雙衛浴</button>
       <button class="filter-chip" data-filter="under1200" onclick="setFilter('under1200', this)">總價1200萬內</button>
       <button class="filter-chip" data-filter="fastwork" onclick="setFilter('fastwork', this)">往燕巢 ≤18分</button>
+      <button class="filter-chip" data-filter="lowflood" onclick="setFilter('lowflood', this)">淹水留意少</button>
     </div>
 
     <div class="layer-bar">
       <label><input type="checkbox" id="chk-transit" checked onchange="toggleLayer('transit', this.checked)" /> 捷運紅橘黃粉紅線／輕軌</label>
       <label><input type="checkbox" id="chk-ic" checked onchange="toggleLayer('ic', this.checked)" /> 國道交流道</label>
+      <label><input type="checkbox" id="chk-flood" checked onchange="toggleLayer('flood', this.checked)" /> 近五年淹水留意區</label>
       <label><input type="checkbox" id="chk-roads" onchange="toggleStreetOverlay(this.checked)" /> 道路線條疊加</label>
+      <a href="https://dmap.ncdr.nat.gov.tw/1109/map/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;margin-left:auto;">↗ NCDR 3D淹水圖</a>
     </div>
 
     <div id="project-list"></div>
   </div>
 
   <div id="map-wrap">
-    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (8)</button>
+    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (9)</button>
     <div id="map"></div>
 
     <div class="map-legend">
@@ -754,6 +757,7 @@
       <div class="legend-row"><span class="line-dashed"></span> 捷運黃線（興建中・虛線）</div>
       <div class="legend-row"><span style="width:20px;height:0;border-top:3px dotted #f472b6;display:inline-block;"></span> 捷運粉紅線（中華雙鐵線・規劃中）</div>
       <div class="legend-row"><span style="background:#15803d;color:#fff;padding:0 5px;border-radius:6px;font-size:10px;">國1/國10</span> 交流道匝道位置</div>
+      <div class="legend-row"><span style="width:14px;height:14px;border-radius:50%;background:rgba(56,189,248,0.28);border:2px dashed #38bdf8;display:inline-block;"></span> 淹水留意區（需至 NCDR 核對）</div>
     </div>
   </div>
 
@@ -820,7 +824,9 @@
         workMin: 18,
         workRoute: '經中華二路北上接大中二路／左營端上國10至燕巢交流道',
         nearestIC: '國10 左營端（大中／翠華）約 4.5 km',
-        transitNote: '鄰近台鐵三塊厝站（約650m）、捷運紅線後驛站／高雄車站生活圈',
+        transitNote: '鄰近台鐵三塊厝站（約650m）、捷運紅線後驛站／高雄車站生活圈',,
+        floodNote: '中都／中華二路周邊需留意',
+        floodLevel: '中度留意'
         localFloorplans: [
           { label: '善寬UNI A2 戶（22.89坪／主建物13.73坪｜2房1廳2衛・雙面採光）', src: './善寬UNI_A2.jpg' },
           { label: '善寬UNI A7 戶（20.68坪／主建物12.59坪｜2房1廳1衛・L型轉角陽台）', src: './善寬UNI_A7.jpg' }
@@ -855,7 +861,9 @@
         workMin: 16,
         workRoute: '出社區即上國1九如交流道北上→鼎金系統轉國10至燕巢交流道',
         nearestIC: '國1 九如交流道（367A）約 750 m',
-        transitNote: '實際步行距離與輕軌／台鐵站點請以現場與地圖實測為準',
+        transitNote: '實際步行距離與輕軌／台鐵站點請以現場與地圖實測為準',,
+        floodNote: '九如一路／覺民路側需留意',
+        floodLevel: '中度留意'
         localFloorplans: [
           { label: '峰蘊 B6 戶（約24.5坪｜2房2廳1衛・四件式衛浴）', src: './峰蘊B6.jpg' }
         ],
@@ -891,7 +899,9 @@
         workMin: 19,
         workRoute: '經中華二路北上接大中二路上國10至燕巢交流道',
         nearestIC: '國10 左營端 約 5.0 km',
-        transitNote: '正對台鐵三塊厝站＆綠園道首排，步行可達未來捷運粉紅線／高雄車站',
+        transitNote: '正對台鐵三塊厝站＆綠園道首排，步行可達未來捷運粉紅線／高雄車站',,
+        floodNote: '三塊厝／綠園道側需留意',
+        floodLevel: '中度留意'
         localFloorplans: [],
         floorplanNotes: null
       },
@@ -916,7 +926,9 @@
         workMin: 15,
         workRoute: '沿民族一路直行北上接鼎金系統上國10至燕巢交流道（路線最直順）',
         nearestIC: '國1/國10 鼎金系統交流道 約 3.1 km',
-        transitNote: '步行約 250m 達興建中捷運黃線 Y9 大港站（民族／十全路口）',
+        transitNote: '步行約 250m 達興建中捷運黃線 Y9 大港站（民族／十全路口）',,
+        floodNote: '民族一路／十全路口需留意',
+        floodLevel: '中度留意'
         localFloorplans: [
           { label: '鑫空樹 A12 戶（建坪25.84坪／主建物15.8坪｜2房1廳2衛）', src: './鑫空樹A12.jpg' },
           { label: '鑫空樹 A11 戶（建坪26.18坪｜2房1廳2衛）', src: './鑫空樹_A11.png' },
@@ -953,7 +965,9 @@
         workMin: 15,
         workRoute: '沿本館路／大中一路快速銜接國10鼎金系統直達燕巢交流道（全案最快）',
         nearestIC: '國1/國10 鼎金系統交流道 約 2.2 km',
-        transitNote: '鄰近興建中捷運黃線 Y7 本館站（本館／建工路口）',
+        transitNote: '鄰近興建中捷運黃線 Y7 本館站（本館／建工路口）',,
+        floodNote: '大豐一路／本館路側需留意',
+        floodLevel: '中度留意'
         localFloorplans: [],
         floorplanNotes: null
       },
@@ -978,7 +992,9 @@
         workMin: 17,
         workRoute: '經覺民路／九如交流道上國1北上轉國10至燕巢交流道',
         nearestIC: '國1 九如交流道（367A）約 1.1 km',
-        transitNote: '步行約 650m 達興建中捷運黃線 Y8 高雄高工站＆輕軌 C28 站',
+        transitNote: '步行約 650m 達興建中捷運黃線 Y8 高雄高工站＆輕軌 C28 站',,
+        floodNote: '大豐二路／大昌側需留意',
+        floodLevel: '中度留意'
         localFloorplans: [
           { label: '登豐29 A6 戶（20.76坪｜2房1廳1衛・公設比35.5%）', src: './登峰29_A6.png' },
           { label: '登豐29 B2 戶（22.12坪｜2房1廳2衛・稀有雙衛浴）', src: './登峰29_B2.png' },
@@ -1015,7 +1031,9 @@
         workMin: 22,
         workRoute: '經中正二路東行上國1中正交流道北上→鼎金系統轉國10至燕巢',
         nearestIC: '國1 中正交流道（367B）約 2.9 km',
-        transitNote: '雙捷運步行圈：橘線 O6 信義國小站（約450m）＆紅線 R9 中央公園站（約650m）',
+        transitNote: '雙捷運步行圈：橘線 O6 信義國小站（約450m）＆紅線 R9 中央公園站（約650m）',,
+        floodNote: '五福二路／市區排水需留意',
+        floodLevel: '較低留意'
         localFloorplans: [],
         floorplanNotes: null
       },
@@ -1040,9 +1058,48 @@
         workMin: 17,
         workRoute: '沿大順二路接民族一路／鼎金系統上國10至燕巢交流道',
         nearestIC: '國1/國10 鼎金系統交流道 約 2.6 km',
-        transitNote: '步行約 335m 達輕軌 C28 高雄高工站＆興建中捷運黃線 Y8 高雄高工站',
+        transitNote: '步行約 335m 達輕軌 C28 高雄高工站＆興建中捷運黃線 Y8 高雄高工站',,
+        floodNote: '大順二路／鼎山側需留意',
+        floodLevel: '中度留意'
         localFloorplans: [],
         floorplanNotes: null
+      },
+      {
+        id: 'hueychen-huicheng',
+        num: 9,
+        name: '滙埕',
+        builder: '匯成建設',
+        address: '高雄市鼓山區鼓山一路53巷（近鹽埕市區生活圈）',
+        lat: 22.6335,
+        lng: 120.2815,
+        completion: '預計 2027 Q2 完工',
+        unitPrice: '約 38～44 萬/坪',
+        totalPrice: '約 1,128～1,636 萬',
+        totalMax: 1636,
+        bathType: 'bath2',
+        bathLabel: '雙衛浴（2衛）',
+        specDetail: 'B1 戶（5F 報價單備註約 31.62+6.57 坪／室內約 20.04+陽台 3.16 坪，2房2衛）｜A6 戶（6F 報價單備註約 27.7+6.57 坪／室內約 17.55+陽台 2.81 坪，2房2衛；廣告戶含裝潢約 1,128 萬起）',
+        homeTime: '約 6 分鐘（2.2 km）',
+        homeRoute: '經七賢路／建國路或中正路接自立一路',
+        workTime: '約 23 分鐘（19.5 km）',
+        workMin: 23,
+        workRoute: '經中華一路／博愛路北上接大中二路或國10至燕巢交流道',
+        nearestIC: '國1 中正交流道（367B）約 5.4 km',
+        transitNote: '鄰近捷運橘線 O2 鹽埕埔站與輕軌壽山公園／駁二生活圈',,
+        floodNote: '鼓山一路／鹽埕低窪需留意',
+        floodLevel: '高度留意'
+        localFloorplans: [
+          { label: '滙埕 B1 戶（5F 報價單｜2房2衛・含裝潢參考約 1,636 萬）', src: './滙埕_B1.jpg' },
+          { label: '滙埕 A6 戶（6F 報價單｜2房2衛・廣告戶含裝潢參考約 1,128 萬）', src: './滙埕_A6.jpg' }
+        ],
+        floorplanNotes: {
+          title: '滙埕 B1 戶（5F）＆ A6 戶（6F）格局解析',
+          points: [
+            'B1 戶（5F 報價單備註）：2 房雙衛浴配置，客餐廳與餐桌動線完整，兩間臥室皆有開窗與陽台／AC 位置標示，報價單手寫空屋約 1,607 萬、含精裝約 1,636 萬（需再核對車位與坪數計算）。',
+            'A6 戶（6F 報價單備註）：2 房雙衛浴配置，廚房位於進門側、客廳居中、主臥與次臥分布於另一側並連通陽台，報價單手寫廣告戶含裝潢約 1,128 萬起（需再核對車位與坪數計算）。',
+            '看屋留意重點：兩戶皆為 2 房雙衛浴設定，但手寫坪數與總價含車位／裝潢條件較多，簽約前務必逐項核對權狀坪數、車位編號與退戶／找補條款；管理費參考約 90 元/坪。'
+          ]
+        }
       }
     ];
 
@@ -1210,7 +1267,7 @@
     ];
 
     // Initialize Map
-    const map = L.map('map', { zoomControl: false }).setView([22.6485, 120.3155], 13);
+    const map = L.map('map', { zoomControl: false }).setView([22.6455, 120.3110], 13);
     L.control.zoom({ position: 'topright' }).addTo(map);
 
     const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -1232,7 +1289,27 @@
     // Layer groups
     const transitLayer = L.layerGroup().addTo(map);
     const icLayer = L.layerGroup().addTo(map);
+    const floodLayer = L.layerGroup().addTo(map);
     const projectLayer = L.layerGroup().addTo(map);
+
+    // Reference zones only (not official NCDR 5-year flood survey polygons)
+    const FLOOD_REF_ZONES = [
+      { name: '鼓山一路／鹽埕低窪參考區（高度留意）', lat: 22.6335, lng: 120.2815, radius: 420, color: '#f43f5e' },
+      { name: '中都／三塊厝周邊參考區（中度留意）', lat: 22.6415, lng: 120.2925, radius: 360, color: '#38bdf8' },
+      { name: '民族一路／大順鼎山參考區（中度留意）', lat: 22.6495, lng: 120.3195, radius: 450, color: '#38bdf8' },
+      { name: '九如一路／大豐本館參考區（中度留意）', lat: 22.6475, lng: 120.3315, radius: 480, color: '#38bdf8' }
+    ];
+
+    FLOOD_REF_ZONES.forEach(z => {
+      L.circle([z.lat, z.lng], {
+        radius: z.radius,
+        color: z.color,
+        weight: 2,
+        dashArray: '6, 6',
+        fillColor: z.color,
+        fillOpacity: 0.16
+      }).bindTooltip(`🌊 ${z.name}（請至 NCDR 核對近五年淹水調查）`, { sticky: true }).addTo(floodLayer);
+    });
 
     // Draw Transit
     TRANSIT_LINES.forEach(line => {
@@ -1291,7 +1368,7 @@
     }
 
     function toggleLayer(type, show) {
-      const grp = type === 'transit' ? transitLayer : icLayer;
+      const grp = type === 'transit' ? transitLayer : (type === 'ic' ? icLayer : floodLayer);
       if (show) grp.addTo(map);
       else map.removeLayer(grp);
     }
@@ -1352,6 +1429,8 @@
 
             <div style="font-size:11.5px;color:#15803d;font-weight:700;">🛣️ 最近交流道：${p.nearestIC}</div>
             <div style="font-size:11.5px;color:#334155;margin-top:2px;">🚇 軌道機能：${p.transitNote}</div>
+            <div style="font-size:11.5px;color:#0369a1;font-weight:700;margin-top:4px;">🌊 淹水參考（${p.floodLevel}）：${p.floodNote}</div>
+            <div style="margin-top:4px;"><a href="https://dmap.ncdr.nat.gov.tw/1109/map/" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:#2563eb;font-weight:700;text-decoration:underline;">前往 NCDR 3D災害潛勢地圖核對近五年淹水調查</a></div>
           </div>
 
           <button class="popup-fp-btn" onclick="openFloorplanModal('${p.id}')">${fpBtnText}</button>
@@ -1379,6 +1458,7 @@
         if (currentFilter === 'bath2') return p.bathType === 'bath2' || p.bathType === 'both';
         if (currentFilter === 'under1200') return p.totalMax <= 1200;
         if (currentFilter === 'fastwork') return p.workMin <= 18;
+        if (currentFilter === 'lowflood') return p.floodLevel === '較低留意';
         return true;
       });
 
