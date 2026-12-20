@@ -728,7 +728,7 @@
     </div>
 
     <div class="filter-bar">
-      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 9 案</button>
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 10 案</button>
       <button class="filter-chip" data-filter="bath2" onclick="setFilter('bath2', this)">2房有雙衛浴</button>
       <button class="filter-chip" data-filter="under1200" onclick="setFilter('under1200', this)">總價1200萬內</button>
       <button class="filter-chip" data-filter="fastwork" onclick="setFilter('fastwork', this)">往燕巢 ≤18分</button>
@@ -745,7 +745,7 @@
   </div>
 
   <div id="map-wrap">
-    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (9)</button>
+    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (10)</button>
     <div id="map"></div>
 
     <div class="map-legend">
@@ -1078,6 +1078,38 @@
             '看屋留意重點：兩戶皆為 2 房雙衛浴設定，但手寫坪數與總價含車位／裝潢條件較多，簽約前務必逐項核對權狀坪數、車位編號與退戶／找補條款；管理費參考約 90 元/坪。'
           ]
         }
+      },
+      {
+        id: 'longterng-xinguang',
+        num: 10,
+        name: '龍騰鑫光',
+        builder: '龍騰建設',
+        address: '高雄市苓雅區大順三路212號（近武廟／建國一路口）',
+        lat: 22.6348,
+        lng: 120.3263,
+        completion: '已完工（屋齡約 2 年・新成屋）',
+        unitPrice: '約 35～48 萬/坪',
+        totalPrice: '約 1,078～1,488 萬',
+        totalMax: 1488,
+        bathType: 'bath2',
+        bathLabel: '雙衛浴（參考實登）',
+        specDetail: '地上23F／地下5F、共255戶（公設比約36%）；2房規劃約22～26坪（實登含車位成交參考約1,078～1,488萬）',
+        homeTime: '約 8 分鐘（3.2 km）',
+        homeRoute: '沿建國一路／建國二路西行接自立一路',
+        workTime: '約 18 分鐘（16.0 km）',
+        workMin: 18,
+        workRoute: '經大順三路北上接國1九如交流道→鼎金系統轉國10至燕巢交流道',
+        nearestIC: '國1 九如交流道（367A）約 900 m',
+        transitNote: '鄰近輕軌 C30 科工館站與台鐵科工館站',
+        localFloorplans: [],
+        floorplanNotes: {
+          title: '龍騰鑫光 社區與 2 房參考資訊',
+          points: [
+            '基地規模：高雄市苓雅區大順三路 212 號，地上 23 層／地下 5 層，共 255 戶（252 戶住家、3 店面），公設比約 36%。',
+            '格局與行情：主打 2～3 房（2 房約 22～26 坪），近期實價登錄均價約 41 萬/坪上下，實際總價與衛浴配置仍需依物件棟別與車位型式確認。',
+            '尚無格局圖檔：若後續有取得特定戶別格局圖，放進同資料夾並加入 localFloorplans 即可顯示。'
+          ]
+        }
       }
     ];
 
@@ -1328,6 +1360,7 @@
     }
 
     function toggleLayer(type, show) {
+      const grp = type === 'transit' ? transitLayer : icLayer;
       if (show) grp.addTo(map);
       else map.removeLayer(grp);
     }
