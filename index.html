@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>高雄看屋通勤互動地圖</title>
+  <title>高雄三民區看屋與通勤互動地圖（2房專屬版）</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -901,9 +901,9 @@
         num: 4,
         name: '鑫空樹',
         builder: '鑫龍騰開發',
-        address: '高雄市三民區民族一路218號（接待會館：鼎山街737號）',
-        lat: 22.6458,
-        lng: 120.3155,
+        address: '807高雄市三民區灣中里民族一路218號',
+        lat: 22.6484,
+        lng: 120.3156,
         completion: '預計 2026 年新成屋',
         unitPrice: '36～42 萬/坪',
         totalPrice: '820～1,250 萬',
@@ -1024,7 +1024,7 @@
         num: 8,
         name: '城揚Twin S',
         builder: '城揚建設機構／晟揚建設',
-        address: '高雄市三民區大順二路（接待中心：建工路597號）',
+        address: '807高雄市三民區灣華里大順二路721號（接待中心：建工路597號）',
         lat: 22.6524,
         lng: 120.3215,
         completion: '預計 2027 Q4 完工',
@@ -1297,9 +1297,9 @@
     const map = L.map('map', { zoomControl: false }).setView([22.6455, 120.3110], 13);
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: '&copy; Esri World Imagery',
-      maxZoom: 19
+    const satTiles = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      attribution: '&copy; Google Maps',
+      maxZoom: 20
     }).addTo(map);
 
     const streetOverlayTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
@@ -1317,6 +1317,8 @@
     const transitLayer = L.layerGroup().addTo(map);
     const icLayer = L.layerGroup().addTo(map);
     const projectLayer = L.layerGroup().addTo(map);
+
+    // Reference zones only (not official NCDR 5-year flood survey polygons)
 
     // Draw Transit
     TRANSIT_LINES.forEach(line => {
