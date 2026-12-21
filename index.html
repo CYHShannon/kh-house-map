@@ -1115,13 +1115,13 @@
 
     // Exact Calibrated Highway Interchange Coordinates (on actual ramp junctions)
     const HIGHWAY_INTERCHANGES = [
-      { name: '國1/國10 鼎金系統', lat: 22.6768, lng: 120.3316 },
-      { name: '國1 九如交流道(367A)', lat: 22.6393, lng: 120.3346 },
-      { name: '國1 建國交流道(367A)', lat: 22.6331, lng: 120.3352 },
-      { name: '國1 中正交流道(367B)', lat: 22.6272, lng: 120.3353 },
-      { name: '國10 左營端(大中/翠華)', lat: 22.6816, lng: 120.3122 },
-      { name: '國10 仁武交流道(6K)', lat: 22.6952, lng: 120.3545 },
-      { name: '國10 燕巢交流道(13K)', lat: 22.7556, lng: 120.3708 }
+      { name: '國1/國10 鼎金系統', lat: 22.6749, lng: 120.3324 },
+      { name: '國1 九如交流道(367A)', lat: 22.6394, lng: 120.3349 },
+      { name: '國1 建國交流道(367A)', lat: 22.6335, lng: 120.3350 },
+      { name: '國1 中正交流道(367B)', lat: 22.6274, lng: 120.3351 },
+      { name: '國10 左營端(大中/翠華)', lat: 22.6808, lng: 120.3105 },
+      { name: '國10 仁武交流道(6K)', lat: 22.6956, lng: 120.3548 },
+      { name: '國10 燕巢交流道(13K)', lat: 22.7554, lng: 120.3712 }
     ];
 
     // Accurate Kaohsiung MRT, LRT, Yellow Line (Under Construction) & Pink Line (中華雙鐵線・規劃中)
@@ -1320,15 +1320,7 @@
 
     // Reference zones only (not official NCDR 5-year flood survey polygons)
 
-    // Draw Transit
-    TRANSIT_LINES.forEach(line => {
-      L.polyline(line.coords, {
-        color: line.color,
-        weight: line.dashArray ? 4 : 4.5,
-        opacity: 0.92,
-        dashArray: line.dashArray
-      }).bindTooltip(line.name, { sticky: true }).addTo(transitLayer);
-    });
+    // 已改用 Google 地圖底圖顯示捷運/輕軌路線，移除原本人工繪製的折線
 
     TRANSIT_STATIONS.forEach(st => {
       const icon = L.divIcon({
