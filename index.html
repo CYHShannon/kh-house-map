@@ -387,17 +387,6 @@
       box-shadow: 0 0 4px rgba(0,0,0,0.8);
     }
 
-    .station-dot {
-      position: absolute;
-      left: -4.5px;
-      top: -4.5px;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      border: 2px solid #1e293b;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.75);
-    }
-
     /* Leaflet Popup Styling Fix */
     .leaflet-popup-pane { z-index: 1500 !important; }
     .leaflet-popup-content-wrapper {
@@ -583,17 +572,6 @@
       align-items: center;
       gap: 8px;
     }
-    .btn-upload {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-upload:hover { background: #1d4ed8; }
     .btn-close-modal {
       background: #334155;
       color: #f8fafc;
@@ -693,15 +671,6 @@
       font-size: 0.84rem;
       line-height: 1.6;
     }
-    .btn-del-img {
-      background: #7f1d1d;
-      color: #fecaca;
-      border: none;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
 
     @media (max-width: 768px) {
       #sidebar {
@@ -734,7 +703,7 @@
     </div>
 
     <div class="filter-bar">
-      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 10 案</button>
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部 11 案</button>
       <button class="filter-chip" data-filter="bath2" onclick="setFilter('bath2', this)">2房有雙衛浴</button>
       <button class="filter-chip" data-filter="under1200" onclick="setFilter('under1200', this)">總價1200萬內</button>
       <button class="filter-chip" data-filter="fastwork" onclick="setFilter('fastwork', this)">往燕巢 ≤18分</button>
@@ -748,7 +717,7 @@
   </div>
 
   <div id="map-wrap">
-    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (10)</button>
+    <button id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 建案清單 (11)</button>
     <div id="map"></div>
 
     <div class="map-legend">
@@ -1131,6 +1100,41 @@
             '社區條件：公設比 36%、管理費 70 元/坪、機械車位清潔費 350 元/月（不含保養費）、機車位 0 元（由管委會決定）；B2F 配德國格溫拜克淨水器＋美國軟水機，23F 設太陽能板。'
           ]
         }
+      },
+      {
+        id: 'rongxin-shangzhicheng',
+        num: 11,
+        name: '上之城',
+        builder: '榮欣建設',
+        address: '高雄市苓雅區五權里（Plus Code: J8JC+HG）',
+        lat: 22.6314,
+        lng: 120.3213,
+        completion: '工程興建中（報價單註記 119 年交屋參考）',
+        unitPrice: '約 38～45 萬/坪',
+        totalPrice: '約 972～1,760 萬',
+        totalMax: 1760,
+        bathType: 'bath1',
+        bathLabel: '1 衛浴',
+        specDetail: 'D6 戶（4～9F 參考 25.57 坪＋陽台 8.43 坪＝34 坪／室內＋陽台 16.16 坪、公設 9.41 坪；手寫 5F 參考 972 萬，含車位參考 1,660～1,760 萬）｜A6 戶（4～9F 平面家具配置參考圖）',
+        homeTime: '約 8 分鐘（3.1 km）',
+        homeRoute: '沿五權路／建國一路西行接自立一路',
+        workTime: '約 17 分鐘（15.6 km）',
+        workMin: 17,
+        workRoute: '經建國交流道或九如交流道上國1北上→鼎金系統轉國10至燕巢交流道',
+        nearestIC: '國1 建國交流道（367A）約 1.1 km',
+        transitNote: '鄰近捷運橘線 O8 五塊厝站／文化中心生活圈',
+        localFloorplans: [
+          { label: '上之城 D6 戶（4～9F｜25.57坪＋陽台8.43坪・5F參考972萬／含車位參考1,660～1,760萬）', src: './上之城_D6.jpg' },
+          { label: '上之城 A6 戶（4～9F｜平面家具配置參考圖・含AC1-3與陽台）', src: './上之城_A6.jpg' }
+        ],
+        floorplanNotes: {
+          title: '榮欣上之城 D6 戶 ＆ A6 戶格局與報價解析',
+          points: [
+            'D6 戶（4～9F 參考）：手寫標註 25.57 坪＋陽台 8.43 坪＝34 坪（室內＋陽台 16.16 坪、公設 9.41 坪），客廳與雙臥室動線清楚，前後皆有陽台與冷氣室外機（AC1-1／AC1-2）位置；手寫 5F 參考 972 萬，含車位參考 1,660～1,760 萬。',
+            'A6 戶（4～9F 參考）：2 房 1 衛浴平面家具配置參考圖，主臥與次臥分布於北側並連通陽台（AC1-3），廚房與衛浴位於南側入口附近。',
+            '看屋留意重點：兩張皆為 4～9F 家具配置參考圖，實際坪數、車位價格與交屋時程請以買賣契約與建商最新價單為準。'
+          ]
+        }
       }
     ];
 
@@ -1143,129 +1147,6 @@
       { name: '國10 左營端(大中/翠華)', lat: 22.6812, lng: 120.3088 },
       { name: '國10 仁武交流道(6K)', lat: 22.6948, lng: 120.3552 },
       { name: '國10 燕巢交流道(13K)', lat: 22.7549, lng: 120.3715 }
-    ];
-
-    // Accurate Kaohsiung MRT, LRT, Yellow Line (Under Construction) & Pink Line (中華雙鐵線・規劃中)
-    const TRANSIT_LINES = [
-      {
-        name: '捷運紅線（營運中・博愛／中山路廊）',
-        color: '#ef4444',
-        dashArray: null,
-        coords: [
-          [22.6874, 120.3077],
-          [22.6815, 120.3073],
-          [22.6770, 120.3065],
-          [22.6665, 120.3031],
-          [22.6573, 120.3032],
-          [22.6483, 120.3033],
-          [22.6396, 120.3025],
-          [22.6314, 120.3019],
-          [22.6238, 120.3013],
-          [22.6138, 120.3045],
-          [22.6058, 120.3075]
-        ]
-      },
-      {
-        name: '捷運橘線（營運中・中正路廊）',
-        color: '#f97316',
-        dashArray: null,
-        coords: [
-          [22.6215, 120.2745],
-          [22.6266, 120.2837],
-          [22.6290, 120.2885],
-          [22.6296, 120.2943],
-          [22.6314, 120.3019],
-          [22.6312, 120.3115],
-          [22.6298, 120.3177],
-          [22.6285, 120.3292],
-          [22.6272, 120.3358],
-          [22.6235, 120.3418]
-        ]
-      },
-      {
-        name: '環狀輕軌（營運中・美術館／大順／鹽埕駁二路廊）',
-        color: '#22c55e',
-        dashArray: null,
-        coords: [
-          [22.6538, 120.2812],
-          [22.6562, 120.2852],
-          [22.6562, 120.2892],
-          [22.6556, 120.2925],
-          [22.6562, 120.3032],
-          [22.6552, 120.3112],
-          [22.6536, 120.3156],
-          [22.6528, 120.3212],
-          [22.6498, 120.3248],
-          [22.6455, 120.3258],
-          [22.6396, 120.3266],
-          [22.6345, 120.3258],
-          [22.6295, 120.3248],
-          [22.6205, 120.3220],
-          [22.6135, 120.3135],
-          [22.6145, 120.2945],
-          [22.6198, 120.2908],
-          [22.6206, 120.2862],
-          [22.6218, 120.2822],
-          [22.6238, 120.2788],
-          [22.6258, 120.2755],
-          [22.6328, 120.2752],
-          [22.6388, 120.2768],
-          [22.6448, 120.2785],
-          [22.6538, 120.2812]
-        ]
-      },
-      {
-        name: '捷運黃線・建工民族線（興建中・虛線）',
-        color: '#facc15',
-        dashArray: '8, 7',
-        coords: [
-          [22.6685, 120.3485],
-          [22.6625, 120.3415],
-          [22.6562, 120.3338],
-          [22.6502, 120.3248],
-          [22.6485, 120.3156],
-          [22.6462, 120.3155],
-          [22.6382, 120.3152],
-          [22.6312, 120.3115],
-          [22.6265, 120.3116],
-          [22.6202, 120.3118],
-          [22.6152, 120.3115],
-          [22.6138, 120.3045],
-          [22.6105, 120.2952]
-        ]
-      },
-      {
-        name: '捷運黃線・澄清五甲線（興建中・虛線）',
-        color: '#facc15',
-        dashArray: '8, 7',
-        coords: [
-          [22.6685, 120.3485],
-          [22.6455, 120.3468],
-          [22.6342, 120.3448],
-          [22.6235, 120.3418],
-          [22.6085, 120.3422],
-          [22.5925, 120.3208]
-        ]
-      },
-      {
-        name: '捷運粉紅線・中華雙鐵線（長期規劃・點線）',
-        color: '#f472b6',
-        dashArray: '3, 7',
-        coords: [
-          [22.6874, 120.3065],
-          [22.6820, 120.2965],
-          [22.6710, 120.2915],
-          [22.6625, 120.2898],
-          [22.6562, 120.2895],
-          [22.6485, 120.2902],
-          [22.6435, 120.2908],
-          [22.6392, 120.2932],
-          [22.6395, 120.2975],
-          [22.6396, 120.3025],
-          [22.6388, 120.3095],
-          [22.6382, 120.3152]
-        ]
-      }
     ];
 
     // Initialize Map
